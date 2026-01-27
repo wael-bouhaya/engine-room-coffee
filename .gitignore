@@ -1,0 +1,20 @@
+# --- Compiled Files & Caches ---
+*.py[cod]
+*$py.class
+
+# --- Environment & Dependencies ---
+env/
+bin/
+lib/
+develop-eggs/
+dist/
+build/
+
+# --- Database ---
+*.db
+*.sqlite3
+
+# --- OS Specific ---
+# Excludes system-specific clutter
+.DS_Store
+Thumbs.db
