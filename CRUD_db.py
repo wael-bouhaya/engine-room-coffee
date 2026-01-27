@@ -25,6 +25,7 @@ def add_new_bean(name, origin, roast_level):
     """Adds a new coffee bean to the database."""
 
     db = get_connection()   
+    
     db.execute('''
         INSERT INTO beans (name, origin, roast_level)
         VALUES (?, ?, ?)
@@ -36,20 +37,38 @@ def add_new_bean(name, origin, roast_level):
 
     print(f"{name} added to the inventory.")
 
+def list_beans():
+    """Lists all coffee beans in the inventory."""
+
+    db = get_connection()
+
+    cursor = db.execute('SELECT bean_id, name, origin, roast_level FROM beans')
+
+    print("\nAvailable Coffee Beans:")
+    for row in cursor:
+        print(f"ID: {row['bean_id']} | Name: {row['name']} | Origin: {row['origin']} | Roast: {row['roast_level']}")
+
+    db.close()
+
 def log_brew_sessions(bean_id, brew_method, brew_date, focus_score):
     """Logs a new brewing session via the specified coffee bean."""
 
     db = get_connection() 
-    db.execute('''
-        INSERT INTO brew_sessions (bean_id, brew_method, brew_date, focus_score)
-        VALUES (?, ?, ?, ?)
-        ''', (bean_id, brew_method, brew_date, focus_score)
-    )
 
-    db.commit()
-    db.close()
+    try:
+        db.execute('''
+            INSERT INTO brew_sessions (bean_id, brew_method, brew_date, focus_score)
+            VALUES (?, ?, ?, ?)
+            ''', (bean_id, brew_method, brew_date, focus_score)
+        )
 
-    print(f"Brew session logged for bean ID {bean_id} using {brew_method}.")
+        db.commit()
+        print(f"Brew session logged for bean ID {bean_id} using {brew_method}.")
+    except sqlite3.IntegrityError as e:
+        print("Database error:", e)
+
+    finally:
+        db.close()
 
 def view_history():
     """Displays the brewing history with bean details."""

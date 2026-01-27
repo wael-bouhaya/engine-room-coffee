@@ -1,6 +1,7 @@
 from CRUD_db import (
     init_db,
     add_new_bean,
+    list_beans,
     log_brew_sessions,
     view_history,
     get_productivity_stats
@@ -28,16 +29,44 @@ def main():
             case "1":
                 name = input("Enter bean name: ")
                 origin = input("Enter bean origin: ")
+
                 roast_level = input("Enter roast level (Light, Medium, Medium-Dark, Dark): ")
+                if roast_level not in ["Light", "Medium", "Medium-Dark", "Dark"]:
+                    print("Invalid roast level. Please enter one of: Light, Medium, Medium-Dark, Dark.")
+                    continue
+
                 add_new_bean(name, origin, roast_level)
 
             case "2":
-                bean_id = int(input("Enter bean ID: "))
+                list_beans()
+
+                try:
+                    bean_id = int(input("Enter bean ID: "))
+                except ValueError:
+                    print("Invalid bean ID. Please enter a number.")
+                    continue
+
                 brew_method = input("Enter brew method: ")
+
                 brew_date = input("Enter brew date (YYYY-MM-DD) or leave blank for today: ")
                 if not brew_date:
                     brew_date = datetime.date.today().isoformat()
-                focus_score = int(input("Enter focus score (1-10): "))
+                else:
+                    try:
+                        datetime.date.fromisoformat(brew_date)
+                    except ValueError:
+                        print("Invalid date format. Use YYYY-MM-DD.")
+                        continue
+                
+                try:
+                    focus_score = int(input("Enter focus score (1-10): "))
+                except ValueError:
+                    print("Invalid focus score. Please enter a number between 1 and 10.")
+                    continue
+                if focus_score < 1 or focus_score > 10:
+                    print("Focus score must be between 1 and 10.")
+                    continue
+
                 log_brew_sessions(bean_id, brew_method, brew_date, focus_score)
 
             case "3":
