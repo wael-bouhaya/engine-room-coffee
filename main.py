@@ -1,59 +1,62 @@
 import sqlite3
+from pathlib import Path
 
-# Connect to SQLite database
-db = sqlite3.connect('coffee_log.db')
 
-# Create tables for coffee beans and brewing records
-db.execute('''
-    CREATE TABLE IF NOT EXISTS beans(
-        bean_id INTEGER PRIMARY KEY,
-        name TEXT NOT NULL,
-        origin TEXT,
-        roast_level TEXT
-    )
-''')
+def get_connection():
+    """Returns the database connection."""
+    db = sqlite3.connect('coffee_log.db')
+    db.row_factory = sqlite3.Row
+    return db
 
-db.execute('''
-    CREATE TABLE IF NOT EXISTS brew_sessions(
-        brew_id INTEGER PRIMARY KEY,
-        bean_id INTEGER,
-        brew_method TEXT NOT NULL,
-        brew_date TEXT NOT NULL,
-        focus_score INTEGER,
-           
-        CONSTRAINT brews_bean_id_fk FOREIGN KEY (bean_id)
-        REFERENCES beans(bean_id) ON DELETE CASCADE
-    )
-''')
+def init_db():
+    """Initializes the database with required tables."""
+    db = get_connection()
+
+    schema_file = Path("schema.sql")
+
+    with open(schema_file, "r", encoding="utf-8") as f:
+        schema_sql = f.read()
+
+    db.executescript(schema_sql)
+
+    db.commit()
+    db.close()
 
 def add_new_bean(name, origin, roast_level):
     """Adds a new coffee bean to the database."""
 
+    db = get_connection()   
     db.execute('''
         INSERT INTO beans (name, origin, roast_level)
         VALUES (?, ?, ?)
         ''', (name, origin, roast_level)
     )
+
     db.commit()
+    db.close()
 
     print(f"{name} added to the inventory.")
 
 def log_brew_sessions(bean_id, brew_method, brew_date, focus_score):
     """Logs a new brewing session via the specified coffee bean."""
 
+    db = get_connection() 
     db.execute('''
         INSERT INTO brew_sessions (bean_id, brew_method, brew_date, focus_score)
         VALUES (?, ?, ?, ?)
         ''', (bean_id, brew_method, brew_date, focus_score)
     )
+
     db.commit()
+    db.close()
 
     print(f"Brew session logged for bean ID {bean_id} using {brew_method}.")
 
 def view_history():
     """Displays the brewing history with bean details."""
 
-    db.row_factory = sqlite3.Row
+    db = get_connection()
+
     # Fetch brewing sessions with associated bean details
     cursor = db.execute('''
         SELECT 
@@ -66,14 +69,18 @@ def view_history():
 
     # Print brewing history
     for row in cursor:
-        print(f"Bean: {row['name']} | Origin: {row['origin']} | Roast: {row['roast_level']} | ")
+        print(
+            f"Bean: {row['name']} | Origin: {row['origin']} | Roast: {row['roast_level']} | "
+            f"Method: {row['brew_method']} | Date: {row['brew_date']} | Focus: {row['focus_score']}"
+        )
     
     db.close()
 
 def get_productivity_stats():
     """Calculates and displays the Average Focus Score per Brew Method."""
 
-    db.row_factory = sqlite3.Row
+    db = get_connection()
+
     # Fetch average focus scores grouped by brew method
     cursor = db.execute('''
         SELECT
@@ -86,9 +93,9 @@ def get_productivity_stats():
 
     # Print productivity statistics
     for row in cursor:
-        print(f"Method: {row['brew_method']} | Average Focus Score: {row['avg_focus_score']:.2f} | Brews: {row['brew_count']}")
+        avg = row["avg_focus_score"] or 0 # Handles NULL case
+        print(f"Method: {row['brew_method']} | Average Focus Score: {avg:.2f} | Brews: {row['brew_count']}")
     
     db.close()
-
 
     
