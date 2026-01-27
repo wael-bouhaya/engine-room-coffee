@@ -1,101 +1,60 @@
-import sqlite3
-from pathlib import Path
+from CRUD_db import (
+    init_db,
+    add_new_bean,
+    log_brew_sessions,
+    view_history,
+    get_productivity_stats
+)
+
+import datetime
+
+def main():
+    # Initialize the database
+    init_db()
+
+    # CLI Menu - Coffee Inventory System
+    while True:
+
+        print("\nEngine Room - Coffee Inventory System")
+        print("1. Add New Coffee Bean")
+        print("2. Log Brew Session")
+        print("3. View Brewing History")
+        print("4. View Productivity Stats")
+        print("5. Exit")
+
+        choice = input("Select an option (1-5): ").strip()
+
+        match choice:
+            case "1":
+                name = input("Enter bean name: ")
+                origin = input("Enter bean origin: ")
+                roast_level = input("Enter roast level (Light, Medium, Medium-Dark, Dark): ")
+                add_new_bean(name, origin, roast_level)
+
+            case "2":
+                bean_id = int(input("Enter bean ID: "))
+                brew_method = input("Enter brew method: ")
+                brew_date = input("Enter brew date (YYYY-MM-DD) or leave blank for today: ")
+                if not brew_date:
+                    brew_date = datetime.date.today().isoformat()
+                focus_score = int(input("Enter focus score (1-10): "))
+                log_brew_sessions(bean_id, brew_method, brew_date, focus_score)
+
+            case "3":
+                view_history()
+
+            case "4":
+                get_productivity_stats()
+
+            case "5":
+                print("Exiting the Menu...")
+                break
+
+            case _:
+                print("Invalid option! Please try again.")
 
 
-def get_connection():
-    """Returns the database connection."""
-    db = sqlite3.connect('coffee_log.db')
-    db.row_factory = sqlite3.Row
-    return db
-
-def init_db():
-    """Initializes the database with required tables."""
-    db = get_connection()
-
-    schema_file = Path("schema.sql")
-
-    with open(schema_file, "r", encoding="utf-8") as f:
-        schema_sql = f.read()
-
-    db.executescript(schema_sql)
-
-    db.commit()
-    db.close()
-
-def add_new_bean(name, origin, roast_level):
-    """Adds a new coffee bean to the database."""
-
-    db = get_connection()   
-    db.execute('''
-        INSERT INTO beans (name, origin, roast_level)
-        VALUES (?, ?, ?)
-        ''', (name, origin, roast_level)
-    )
-
-    db.commit()
-    db.close()
-
-    print(f"{name} added to the inventory.")
-
-def log_brew_sessions(bean_id, brew_method, brew_date, focus_score):
-    """Logs a new brewing session via the specified coffee bean."""
-
-    db = get_connection() 
-    db.execute('''
-        INSERT INTO brew_sessions (bean_id, brew_method, brew_date, focus_score)
-        VALUES (?, ?, ?, ?)
-        ''', (bean_id, brew_method, brew_date, focus_score)
-    )
-
-    db.commit()
-    db.close()
-
-    print(f"Brew session logged for bean ID {bean_id} using {brew_method}.")
-
-def view_history():
-    """Displays the brewing history with bean details."""
-
-    db = get_connection()
-
-    # Fetch brewing sessions with associated bean details
-    cursor = db.execute('''
-        SELECT 
-            b.name name, b.origin origin, b.roast_level roast_level, 
-            bs.brew_method brew_method, bs.brew_date brew_date, bs.focus_score focus_score
-        FROM brew_sessions bs
-        JOIN beans b ON bs.bean_id = b.bean_id
-        ORDER BY bs.brew_date DESC
-    ''')
-
-    # Print brewing history
-    for row in cursor:
-        print(
-            f"Bean: {row['name']} | Origin: {row['origin']} | Roast: {row['roast_level']} | "
-            f"Method: {row['brew_method']} | Date: {row['brew_date']} | Focus: {row['focus_score']}"
-        )
-    
-    db.close()
-
-def get_productivity_stats():
-    """Calculates and displays the Average Focus Score per Brew Method."""
-
-    db = get_connection()
-
-    # Fetch average focus scores grouped by brew method
-    cursor = db.execute('''
-        SELECT
-            brew_method,
-            AVG(focus_score) avg_focus_score,
-            COUNT(*) brew_count
-        FROM brew_sessions
-        GROUP BY brew_method
-    ''')
-
-    # Print productivity statistics
-    for row in cursor:
-        avg = row["avg_focus_score"] or 0 # Handles NULL case
-        print(f"Method: {row['brew_method']} | Average Focus Score: {avg:.2f} | Brews: {row['brew_count']}")
-    
-    db.close()
+if __name__ == "__main__":
+    main()
 
     
