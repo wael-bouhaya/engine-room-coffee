@@ -1,10 +1,12 @@
 from CRUD_db import (
     init_db,
-    add_new_bean,
     list_beans,
+    add_new_bean,
     log_brew_sessions,
     view_history,
-    get_productivity_stats
+    get_productivity_stats,
+    update_bean,
+    delete_bean
 )
 
 import datetime
@@ -16,14 +18,19 @@ def main():
     # CLI Menu - Coffee Inventory System
     while True:
 
-        print("\nEngine Room - Coffee Inventory System")
-        print("1. Add New Coffee Bean")
-        print("2. Log Brew Session")
-        print("3. View Brewing History")
-        print("4. View Productivity Stats")
-        print("5. Exit")
+        print("\n" + "="*45)
+        print("""\nEngine Room - Coffee Inventory System\n
+              1. Add New Coffee Bean\n
+              2. Log Brew Session\n
+              3. View Brewing History\n
+              4. View Productivity Stats\n
+              5. Update Existing Bean\n
+              6. Delete Coffee Bean\n
+              7. Exit\n
+              """)
+        print("\n" + "="*45)
 
-        choice = input("Select an option (1-5): ").strip()
+        choice = input("Select an option (1-7): ").strip()
 
         match choice:
             case "1":
@@ -76,6 +83,45 @@ def main():
                 get_productivity_stats()
 
             case "5":
+                list_beans()
+
+                try:
+                    bean_id = int(input("Enter the ID of the bean to update: "))
+                except ValueError:
+                    print("Invalid bean ID. Please enter a number.")
+                    continue
+
+                name = input("Enter new bean name: ")
+                origin = input("Enter new bean origin: ")
+
+                roast_level = input("Enter new roast level (Light, Medium, Medium-Dark, Dark): ")
+                if roast_level not in ["Light", "Medium", "Medium-Dark", "Dark"]:
+                    print("Invalid roast level. Please enter one of: Light, Medium, Medium-Dark, Dark.")
+                    continue
+
+                update_bean(bean_id, name, origin, roast_level)
+            
+            case "6":
+                list_beans()
+
+                try:
+                    bean_id = int(input("Enter the ID of the bean to delete: "))
+                except ValueError:
+                    print("Invalid bean ID. Please enter a number.")
+                    continue
+
+                confirm = input(
+                    "This will delete the bean AND all its brew sessions. "
+                    "Type YES to confirm: "
+                ).strip()   
+
+                if confirm != "YES":
+                    print("Deletion cancelled.")
+                    continue
+
+                delete_bean(bean_id)
+
+            case "7":
                 print("Exiting the Menu...")
                 break
 

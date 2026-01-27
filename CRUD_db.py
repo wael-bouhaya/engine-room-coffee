@@ -21,22 +21,6 @@ def init_db():
     db.commit()
     db.close()
 
-def add_new_bean(name, origin, roast_level):
-    """Adds a new coffee bean to the database."""
-
-    db = get_connection()   
-    
-    db.execute('''
-        INSERT INTO beans (name, origin, roast_level)
-        VALUES (?, ?, ?)
-        ''', (name, origin, roast_level)
-    )
-
-    db.commit()
-    db.close()
-
-    print(f"{name} added to the inventory.")
-
 def list_beans():
     """Lists all coffee beans in the inventory."""
 
@@ -49,6 +33,75 @@ def list_beans():
         print(f"ID: {row['bean_id']} | Name: {row['name']} | Origin: {row['origin']} | Roast: {row['roast_level']}")
 
     db.close()
+
+def add_new_bean(name, origin, roast_level):
+    """Adds a new coffee bean to the database."""
+
+    db = get_connection()   
+
+    db.execute('''
+        INSERT INTO beans (name, origin, roast_level)
+        VALUES (?, ?, ?)
+        ''', (name, origin, roast_level)
+    )
+
+    db.commit()
+    db.close()
+
+    print(f"{name} added to the inventory.")
+
+def update_bean(bean_id, name=None, origin=None, roast_level=None):
+    """Updates details of an existing coffee bean."""
+
+    db = get_connection()
+
+    try:
+        cursor = db.execute(
+            """
+            UPDATE beans
+            SET name = ?, origin = ?, roast_level = ?
+            WHERE bean_id = ?
+            """,
+            (name, origin, roast_level, bean_id)
+        )
+
+        db.commit()
+
+        if cursor.rowcount == 0:
+            print("No bean found with this ID.")
+        else:
+            print(f"Bean ID {bean_id} updated successfully.")
+
+    except sqlite3.IntegrityError as e:
+        print("Database error:", e)
+
+    finally:
+        db.close()
+
+def delete_bean(bean_id):
+    """Deletes a coffee bean from the database."""
+
+    db = get_connection()
+
+    try:
+        cursor = db.execute(
+            "DELETE FROM beans WHERE bean_id = ?",
+            (bean_id,)
+        )
+
+        db.commit()
+
+        if cursor.rowcount == 0:
+            print("No bean found with this ID.")
+        else:
+            print(f"Bean ID {bean_id} deleted successfully.")
+            print("All related brew sessions were also deleted.")
+
+    except sqlite3.IntegrityError as e:
+        print("Database error:", e)
+
+    finally:
+        db.close()
 
 def log_brew_sessions(bean_id, brew_method, brew_date, focus_score):
     """Logs a new brewing session via the specified coffee bean."""
