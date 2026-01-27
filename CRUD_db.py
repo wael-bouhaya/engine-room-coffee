@@ -16,7 +16,10 @@ def init_db():
     with open(schema_file, "r", encoding="utf-8") as f:
         schema_sql = f.read()
 
-    db.executescript(schema_sql)
+    try:
+        db.executescript(schema_sql)
+    except sqlite3.Error as e:
+        print("Schema initialization error:", e)
 
     db.commit()
     db.close()
@@ -39,18 +42,22 @@ def add_new_bean(name, origin, roast_level):
 
     db = get_connection()   
 
-    db.execute('''
-        INSERT INTO beans (name, origin, roast_level)
-        VALUES (?, ?, ?)
-        ''', (name, origin, roast_level)
-    )
+    try:
+        db.execute(
+            "INSERT INTO beans (name, origin, roast_level) VALUES (?, ?, ?)",
+            (name, origin, roast_level)
+        )
+        db.commit()
+        print(f"{name} added to the inventory.")
 
-    db.commit()
-    db.close()
+    except sqlite3.IntegrityError as e:
+        print("Database error:", e)
 
-    print(f"{name} added to the inventory.")
+    finally:
+        db.close()
 
-def update_bean(bean_id, name=None, origin=None, roast_level=None):
+
+def update_bean(bean_id, name, origin, roast_level):
     """Updates details of an existing coffee bean."""
 
     db = get_connection()
@@ -128,7 +135,7 @@ def view_history():
 
     db = get_connection()
 
-    # Fetch brewing sessions with associated bean details
+    # Fetches brewing sessions with associated bean details
     cursor = db.execute('''
         SELECT 
             b.name name, b.origin origin, b.roast_level roast_level, 
@@ -138,7 +145,7 @@ def view_history():
         ORDER BY bs.brew_date DESC
     ''')
 
-    # Print brewing history
+    # Prints brewing history
     for row in cursor:
         print(
             f"Bean: {row['name']} | Origin: {row['origin']} | Roast: {row['roast_level']} | "
@@ -152,7 +159,7 @@ def get_productivity_stats():
 
     db = get_connection()
 
-    # Fetch average focus scores grouped by brew method
+    # Fetches average focus scores grouped by brew method
     cursor = db.execute('''
         SELECT
             brew_method,
@@ -162,7 +169,7 @@ def get_productivity_stats():
         GROUP BY brew_method
     ''')
 
-    # Print productivity statistics
+    # Prints productivity statistics
     for row in cursor:
         avg = row["avg_focus_score"] or 0 # Handles NULL case
         print(f"Method: {row['brew_method']} | Average Focus Score: {avg:.2f} | Brews: {row['brew_count']}")

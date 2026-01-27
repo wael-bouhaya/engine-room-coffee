@@ -11,8 +11,10 @@ from CRUD_db import (
 
 import datetime
 
+VALID_ROAST_LEVELS = ["Light", "Medium", "Medium-Dark", "Dark"]
+
 def main():
-    # Initialize the database
+    # Initializes the database
     init_db()
 
     # CLI Menu - Coffee Inventory System
@@ -28,17 +30,24 @@ def main():
               6. Delete Coffee Bean\n
               7. Exit\n
               """)
-        print("\n" + "="*45)
+        print("="*45)
 
         choice = input("Select an option (1-7): ").strip()
 
         match choice:
             case "1":
-                name = input("Enter bean name: ")
-                origin = input("Enter bean origin: ")
+                name = input("Enter bean name: ").strip()
+                if not name:
+                    print("Bean name cannot be empty.")
+                    continue
 
-                roast_level = input("Enter roast level (Light, Medium, Medium-Dark, Dark): ")
-                if roast_level not in ["Light", "Medium", "Medium-Dark", "Dark"]:
+                origin = input("Enter bean origin: ").strip()
+                if not origin:
+                    print("Bean origin cannot be empty.")
+                    continue
+
+                roast_level = input("Enter roast level (Light, Medium, Medium-Dark, Dark): ").strip().title()
+                if roast_level not in VALID_ROAST_LEVELS:
                     print("Invalid roast level. Please enter one of: Light, Medium, Medium-Dark, Dark.")
                     continue
 
@@ -53,9 +62,12 @@ def main():
                     print("Invalid bean ID. Please enter a number.")
                     continue
 
-                brew_method = input("Enter brew method: ")
+                brew_method = input("Enter brew method: ").strip()
+                if not brew_method:
+                    print("Brew method cannot be empty.")
+                    continue
 
-                brew_date = input("Enter brew date (YYYY-MM-DD) or leave blank for today: ")
+                brew_date = input("Enter brew date (YYYY-MM-DD) or leave blank for today: ").strip()
                 if not brew_date:
                     brew_date = datetime.date.today().isoformat()
                 else:
@@ -73,7 +85,7 @@ def main():
                 if focus_score < 1 or focus_score > 10:
                     print("Focus score must be between 1 and 10.")
                     continue
-
+                
                 log_brew_sessions(bean_id, brew_method, brew_date, focus_score)
 
             case "3":
@@ -91,11 +103,18 @@ def main():
                     print("Invalid bean ID. Please enter a number.")
                     continue
 
-                name = input("Enter new bean name: ")
-                origin = input("Enter new bean origin: ")
+                name = input("Enter new bean name: ").strip()
+                if not name:
+                    print("Bean name cannot be empty.")
+                    continue
 
-                roast_level = input("Enter new roast level (Light, Medium, Medium-Dark, Dark): ")
-                if roast_level not in ["Light", "Medium", "Medium-Dark", "Dark"]:
+                origin = input("Enter new bean origin: ").strip()
+                if not origin:
+                    print("Bean origin cannot be empty.")
+                    continue
+
+                roast_level = input("Enter new roast level (Light, Medium, Medium-Dark, Dark): ").strip().title()
+                if roast_level not in VALID_ROAST_LEVELS:
                     print("Invalid roast level. Please enter one of: Light, Medium, Medium-Dark, Dark.")
                     continue
 
