@@ -1,20 +1,31 @@
-# --- Compiled Files & Caches ---
+# --- Python Bytecode & Cache ---
+__pycache__/
 *.py[cod]
 *$py.class
 
-# --- Environment & Dependencies ---
-env/
-bin/
-lib/
-develop-eggs/
-dist/
-build/
+# --- Virtual Environments ---
+venv/
+.venv/
 
-# --- Database ---
+# --- Build & Distribution ---
+build/
+dist/
+develop-eggs/
+*.egg-info/
+
+# --- Testing ---
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Databases ---
 *.db
 *.sqlite3
 
 # --- OS Specific ---
-# Excludes system-specific clutter
 .DS_Store
 Thumbs.db
+
+# --- Editors / IDEs ---
+.vscode/
+.idea/
