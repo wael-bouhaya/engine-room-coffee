@@ -3,12 +3,15 @@ from pathlib import Path
 
 def get_connection():
     """Returns the database connection."""
+
     db = sqlite3.connect('coffee_log.db')
     db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys = ON;")
     return db
 
 def init_db():
     """Initializes the database with required tables."""
+    
     db = get_connection()
 
     schema_file = Path("coffee_schema.sql")

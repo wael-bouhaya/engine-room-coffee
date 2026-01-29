@@ -14,23 +14,27 @@ import datetime
 VALID_ROAST_LEVELS = ["Light", "Medium", "Medium-Dark", "Dark"]
 
 def main():
+    """CLI Menu - Coffee Inventory System"""
+
     # Initializes the database
     init_db()
 
-    # CLI Menu - Coffee Inventory System
     while True:
 
-        print("\n" + "="*45)
-        print("""\nEngine Room - Coffee Inventory System\n
+        print("\n" + "="*40)
+        print("Engine Room - Coffee Inventory System")
+        print("="*40)
+
+        print("""
               1. Add New Coffee Bean\n
               2. Log Brew Session\n
               3. View Brewing History\n
               4. View Productivity Stats\n
               5. Update Existing Bean\n
               6. Delete Coffee Bean\n
-              7. Exit\n
+              7. Exit
               """)
-        print("="*45)
+        print("="*45, "\n")
 
         choice = input("Select an option (1-7): ").strip()
 

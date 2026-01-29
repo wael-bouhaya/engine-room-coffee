@@ -1,12 +1,9 @@
--- Enable foreign key support
-PRAGMA foreign_keys = ON;
-
 -- Table to store coffee bean information
 CREATE TABLE IF NOT EXISTS beans(
     bean_id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
     origin TEXT,
-    roast_level TEXT CHECK(roast_level IN ('Light', 'Medium', 'Medium-Dark', 'Dark')),
+    roast_level TEXT CHECK(roast_level IN ('Light', 'Medium', 'Medium-Dark', 'Dark'))
 );
 
 -- Table to store brew session information
